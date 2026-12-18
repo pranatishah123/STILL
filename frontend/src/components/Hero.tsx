@@ -1,0 +1,5 @@
+import hero from '../assets/images/hero-kitchen.png'
+
+export default function Hero() {
+  return <section className="hero" id="top" aria-labelledby="hero-title"><img className="hero-image" src={hero} alt="A warm winter kitchen with a softly lit window" fetchPriority="high" /><div className="hero-wash" /><div className="hero-content"><p className="eyebrow"><span className="eyebrow-line" />A place for what matters</p><h1 id="hero-title">Some things are worth <em>carrying forward.</em></h1><p className="hero-copy">STILL helps you keep the memories, recipes and traditions of the people you love, and continue them only if and how you choose.</p><div className="hero-actions"><a className="button button-primary" href="#how-it-works">Preserve a memory <span aria-hidden="true">↗</span></a><a className="button button-quiet" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div><div className="hero-note"><span aria-hidden="true">✳</span> A little more room for the things you carry</div></div><div className="hero-index" aria-hidden="true">01 <span /> 04</div></section>
+}
