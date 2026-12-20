@@ -13,7 +13,7 @@ app.use(cors({
 }));
 
 app.use(express.json({
-  limit: "32kb"
+  limit: "4mb"
 }));
 
 app.use("/api/v1", routes);

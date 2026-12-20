@@ -37,6 +37,9 @@ describe("Tradition extraction prompt", () => {
 
     expect(prompt).toContain('"uncertainties" lists recipe or tradition information the user did NOT mention.');
     expect(prompt).toContain("only if the user did not say it.");
+    expect(prompt).toContain(
+      "Before listing an uncertainty, check the text again. Never list ingredient quantities, temperature or time as uncertain if the memory already states them."
+    );
     expect(prompt).toContain("Each uncertainty must be a short plain phrase");
     expect(prompt).toContain('"tradition" must be a short name, such as "Christmas cake", not a full sentence.');
   });

@@ -111,7 +111,7 @@ function formatDate(createdAt: string): string {
 
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
       <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
@@ -135,7 +135,16 @@ export default function Memories() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const deleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const filteredMemories = useMemo(() => searchMemories(query, memories), [query, memories])
+  const filteredMemories = useMemo(
+    () => searchMemories(query, memories).sort((first, second) => {
+      const firstCreatedAt = Date.parse(first.createdAt)
+      const secondCreatedAt = Date.parse(second.createdAt)
+      return Number.isNaN(firstCreatedAt) || Number.isNaN(secondCreatedAt)
+        ? 0
+        : secondCreatedAt - firstCreatedAt
+    }),
+    [query, memories],
+  )
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -313,7 +322,7 @@ export default function Memories() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search by tradition, occasion, person, or detail"
-                className="memories-search-input min-h-[54px] w-full rounded-full border border-[#D9C7A3] bg-[#FBF6EE] pl-12 pr-12 text-[16px] text-[#3B2F2A] placeholder:text-[#6B5A52] focus:border-[#9B3D4A] focus:outline-none focus:ring-2 focus:ring-[#9B3D4A]/30"
+                className="memories-search-input min-h-[54px] w-full rounded-full border border-[#D9C7A3] bg-[#FBF6EE] pl-14 pr-12 text-[16px] text-[#3B2F2A] placeholder:text-[#6B5A52] focus:border-[#9B3D4A] focus:outline-none focus:ring-2 focus:ring-[#9B3D4A]/30"
               />
               {query && (
                 <button
@@ -356,11 +365,11 @@ export default function Memories() {
           </p>
         ) : (
           <section aria-label="Your saved memories" className="mt-14">
-            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filteredMemories.map((memory, index) => (
                 <li
                   key={memory.id}
-                  className={`transition-[opacity,transform] duration-300 ${
+                  className={`h-full transition-[opacity,transform] duration-300 ${
                     removingId === memory.id ? 'pointer-events-none scale-[.97] opacity-0' : ''
                   }`}
                 >
@@ -375,34 +384,36 @@ export default function Memories() {
                     <span className="text-[23px] leading-snug text-[#3B2F2A]" style={{ fontFamily: "'Fraunces', Georgia, serif" }}>
                       {memory.tradition}
                     </span>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {memory.occasion && (
-                        <span className="rounded-full bg-[#F3ECE2] px-3 py-1.5 text-[15px] text-[#51433C]">{memory.occasion}</span>
-                      )}
-                      {memory.associated_person && (
-                        <span className="rounded-full bg-[#F3ECE2] px-3 py-1.5 text-[15px] text-[#51433C]">With {memory.associated_person}</span>
-                      )}
-                    </div>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      <DetailBadge source="from_memory" countText={`${memory.known_details.length} from your memory`} />
-                      <DetailBadge source="unknown" countText={`${memory.missing_details.length} not sure yet`} />
-                    </div>
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#EEE5D9] pt-5 mt-6">
-                      <div className="flex flex-wrap items-center gap-3">
-                        {memory.choice && (
-                          <span className="rounded-md bg-[#E9EEE6] px-3 py-1.5 text-[15px] font-medium text-[#3D5340]">
-                            {choiceLabels[memory.choice]}
-                          </span>
+                    <div className="mt-auto w-full">
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {memory.occasion && (
+                          <span className="rounded-full bg-[#F3ECE2] px-3 py-1.5 text-[15px] text-[#51433C]">{memory.occasion}</span>
                         )}
-                        {memory.sample && (
-                          <span className="rounded-md border border-[#8FA3B0] px-3 py-1.5 text-[15px] font-medium text-[#38505C]">
-                            Sample
-                          </span>
+                        {memory.associated_person && (
+                          <span className="rounded-full bg-[#F3ECE2] px-3 py-1.5 text-[15px] text-[#51433C]">With {memory.associated_person}</span>
                         )}
                       </div>
-                      <time className="text-[15px] text-[#62564C]" dateTime={memory.createdAt}>
-                        {formatDate(memory.createdAt)}
-                      </time>
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        <DetailBadge source="from_memory" countText={`${memory.known_details.length} from your memory`} />
+                        <DetailBadge source="unknown" countText={`${memory.missing_details.length} not sure yet`} />
+                      </div>
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEE5D9] pt-5">
+                        <div className="flex flex-wrap items-center gap-3">
+                          {memory.choice && (
+                            <span className="rounded-md bg-[#E9EEE6] px-3 py-1.5 text-[15px] font-medium text-[#3D5340]">
+                              {choiceLabels[memory.choice]}
+                            </span>
+                          )}
+                          {memory.sample && (
+                            <span className="rounded-md border border-[#8FA3B0] px-3 py-1.5 text-[15px] font-medium text-[#38505C]">
+                              Sample
+                            </span>
+                          )}
+                        </div>
+                        <time className="text-[15px] text-[#62564C]" dateTime={memory.createdAt}>
+                          {formatDate(memory.createdAt)}
+                        </time>
+                      </div>
                     </div>
                   </button>
                 </li>

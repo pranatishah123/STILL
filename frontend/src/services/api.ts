@@ -34,9 +34,17 @@ function timeoutError(): ApiError {
   return new ApiError('This is taking longer than expected. Please try again.', 'timeout')
 }
 
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+export interface ApiPostOptions {
+  timeoutMs?: number
+}
+
+export async function apiPost<T>(
+  path: string,
+  body: unknown,
+  options: ApiPostOptions = {},
+): Promise<T> {
   const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 20_000)
+  const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs ?? 20_000)
 
   try {
     let response: Response

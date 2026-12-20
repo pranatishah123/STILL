@@ -9,3 +9,12 @@ export const extractMemorySchema = z.object({
 });
 
 export type ExtractMemoryInput = z.infer<typeof extractMemorySchema>;
+
+export const extractImageSchema = z.object({
+  imageBase64: z.string()
+    .min(100)
+    .max(3_500_000),
+  mediaType: z.enum(["image/jpeg", "image/png", "image/webp"])
+});
+
+export type ExtractImageInput = z.infer<typeof extractImageSchema>;

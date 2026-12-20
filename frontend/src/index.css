@@ -456,6 +456,7 @@ body { font-size: var(--type-body); line-height: var(--type-body-line); }
 .recipe-title-field label { display: block; margin-bottom: 6px; color: #6e5b47; font-size: var(--type-small); font-weight: 600; }
 .recipe-title-input { min-height: 46px !important; padding: 3px 0 !important; border: 0 !important; border-bottom: 1px solid rgba(201,166,107,.55) !important; border-radius: 0 !important; background: transparent !important; font: 400 30px/1.2 "Fraunces",Georgia,serif !important; }
 .recipe-title-input:focus-visible { outline-offset: 2px !important; }
+.flow-panel textarea.review-auto-textarea { min-height: 56px !important; overflow: hidden !important; resize: none !important; }
 .metadata-row { gap: 18px; }
 .metadata-fields { padding: 0; border: 0; background: transparent; }
 .field-group > label { margin-bottom: 7px; color: #4f4038; font-weight: 600; }
@@ -975,4 +976,61 @@ body { font-size: var(--type-body); line-height: var(--type-body-line); }
 @media (prefers-reduced-motion: reduce) {
   .js .plan-section { animation: none; opacity: 1; transform: none; }
   .plan-loading-note { animation-duration: .25s; }
+}
+
+.review-panel .missing-section .review-detail-list { gap: 10px; }
+.review-panel .missing-section .unknown-detail {
+  display: grid;
+  grid-template-areas: "badge text actions";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-style: dashed;
+}
+.review-panel .missing-section .unknown-detail > .detail-badge { grid-area: badge; }
+.review-panel .missing-section .unknown-text,
+.review-panel .missing-section .unknown-detail > textarea {
+  grid-area: text;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.review-panel .missing-section .unknown-detail > textarea { width: 100%; }
+.review-panel .missing-section .unknown-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.review-panel .missing-section .action-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+.review-panel .missing-section .quiet-remove-action {
+  border: 0;
+  color: #75303A;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.review-panel .missing-section .quiet-remove-action:hover:not(:disabled) {
+  transform: none;
+  border-color: transparent;
+  color: #9B3D4A;
+  background: transparent;
+  box-shadow: none;
+}
+.review-panel .missing-section .missing-expand-button { margin-top: 12px; }
+@media (max-width: 767px) {
+  .review-panel .missing-section .unknown-detail {
+    grid-template-areas:
+      "badge text"
+      "actions actions";
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .review-panel .missing-section .unknown-actions { flex-wrap: wrap; }
 }

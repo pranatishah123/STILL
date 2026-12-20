@@ -27,6 +27,17 @@ function displayValue(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
+function editableFieldValue(value: string | null | undefined): string {
+  if (!value || !value.trim() || value.trim().toLowerCase() === 'not specified') return ''
+  return value
+}
+
+function autoGrowTextarea(textarea: HTMLTextAreaElement | null) {
+  if (!textarea) return
+  textarea.style.height = 'auto'
+  textarea.style.height = `${textarea.scrollHeight}px`
+}
+
 function SourceBadge({ source }: { source: DetailSource }) {
   return <DetailBadge source={source} />
 }
@@ -40,15 +51,17 @@ export default function Review() {
   const routeState = location.state as RouteState
   const initialMemory = routeState?.memory ?? readSessionMemory()
   const navigate = useNavigate()
-  const [tradition, setTradition] = useState(initialMemory?.tradition ?? '')
-  const [occasion, setOccasion] = useState(initialMemory?.occasion ?? '')
-  const [person, setPerson] = useState(initialMemory?.associated_person ?? '')
+  const [tradition, setTradition] = useState(editableFieldValue(initialMemory?.tradition))
+  const [occasion, setOccasion] = useState(editableFieldValue(initialMemory?.occasion))
+  const [person, setPerson] = useState(editableFieldValue(initialMemory?.associated_person))
   const [known, setKnown] = useState<DetailRow[]>(() => (initialMemory?.known_details ?? []).map((detail) => ({ ...detail, id: createId() })))
   const [missing, setMissing] = useState<DetailRow[]>(() => (initialMemory?.missing_details ?? []).map((detail) => ({ ...detail, id: createId() })))
+  const [showAllMissing, setShowAllMissing] = useState(false)
   const [editingMissing, setEditingMissing] = useState<string | null>(null)
   const [remembering, setRemembering] = useState<string | null>(null)
   const [rememberDrafts, setRememberDrafts] = useState<Record<string, string>>({})
   const [highlightedIds, setHighlightedIds] = useState<Set<string>>(() => new Set())
+  const visibleMissing = showAllMissing ? missing : missing.slice(0, 4)
 
   if (!initialMemory) return <Navigate to="/preserve" replace />
 
@@ -77,7 +90,7 @@ export default function Review() {
     const saved: SavedMemory = {
       id: createId(),
       createdAt: new Date().toISOString(),
-      tradition,
+      tradition: tradition.trim() || 'A family tradition',
       occasion: occasion.trim() || null,
       associated_person: person.trim() || null,
       known_details: known.filter((item) => item.text.trim()).map(({ text, source }) => ({ text: text.trim(), source })),
@@ -117,18 +130,23 @@ export default function Review() {
                     id="tradition"
                     rows={1}
                     value={tradition}
-                    onChange={updateField(setTradition)}
+                    placeholder="Not mentioned. Add it if you remember."
+                    onChange={(event) => {
+                      updateField(setTradition)(event)
+                      autoGrowTextarea(event.currentTarget)
+                    }}
+                    ref={autoGrowTextarea}
                   />
                 </div>
               </header>
               <div className="metadata-row">
                 <div className="field-group">
                   <label htmlFor="occasion">Occasion</label>
-                  <input id="occasion" value={displayValue(occasion)} onChange={updateField(setOccasion)} placeholder="Not specified" />
+                  <input id="occasion" value={displayValue(occasion)} onChange={updateField(setOccasion)} placeholder="Not mentioned. Add it if you remember." />
                 </div>
                 <div className="field-group">
                   <label htmlFor="person">Associated person</label>
-                  <input id="person" value={displayValue(person)} onChange={updateField(setPerson)} placeholder="Not specified" />
+                  <input id="person" value={displayValue(person)} onChange={updateField(setPerson)} placeholder="Not mentioned. Add it if you remember." />
                 </div>
               </div>
             </section>
@@ -149,11 +167,15 @@ export default function Review() {
                   >
                     <label className="sr-only" htmlFor={`known-${item.id}`}>Remembered detail</label>
                     <textarea
-                      className="review-detail-textarea"
+                      className="review-detail-textarea review-auto-textarea"
                       id={`known-${item.id}`}
                       rows={1}
                       value={item.text}
-                      onChange={(event) => updateKnown(item.id, event.target.value)}
+                      onChange={(event) => {
+                        updateKnown(item.id, event.currentTarget.value)
+                        autoGrowTextarea(event.currentTarget)
+                      }}
+                      ref={autoGrowTextarea}
                     />
                     <SourceBadge source={item.source} />
                     <button
@@ -176,8 +198,8 @@ export default function Review() {
                 <span>{missing.length}</span>
               </div>
               <p className="missing-note">We won't guess these. Add them if you remember, or leave them for later.</p>
-              <div className="review-detail-list">
-                {missing.map((item, index) => (
+              <div className="review-detail-list" id="not-sure-items">
+                {visibleMissing.map((item, index) => (
                   <div
                     className="review-detail unknown-detail review-enter"
                     style={{ '--stagger': `${660 + index * 120}ms` } as CSSProperties}
@@ -196,10 +218,12 @@ export default function Review() {
                           placeholder="What do you remember?"
                           autoFocus
                         />
-                        <button className="action-button" type="button" onClick={() => rememberDetail(item)} disabled={!rememberDrafts[item.id]?.trim()}>
-                          Add to remembered
-                        </button>
-                        <button className="action-button secondary-action" type="button" onClick={() => setRemembering(null)}>Cancel</button>
+                        <div className="unknown-actions">
+                          <button className="action-button" type="button" onClick={() => rememberDetail(item)} disabled={!rememberDrafts[item.id]?.trim()}>
+                            Add to remembered
+                          </button>
+                          <button className="action-button secondary-action" type="button" onClick={() => setRemembering(null)}>Cancel</button>
+                        </div>
                       </>
                     ) : editingMissing === item.id ? (
                       <>
@@ -211,46 +235,61 @@ export default function Review() {
                           value={item.text}
                           onChange={(event) => updateMissing(item.id, event.target.value)}
                         />
-                        <button className="action-button" type="button" onClick={() => setEditingMissing(null)}>Done</button>
-                        <button
-                          className="action-button secondary-action"
-                          type="button"
-                          onClick={() => {
-                            setMissing((items) => items.filter((detail) => detail.id !== item.id))
-                            setEditingMissing(null)
-                          }}
-                        >
-                          Remove
-                        </button>
+                        <div className="unknown-actions">
+                          <button className="action-button" type="button" onClick={() => setEditingMissing(null)}>Done</button>
+                          <button
+                            className="action-button secondary-action quiet-remove-action"
+                            type="button"
+                            onClick={() => {
+                              setMissing((items) => items.filter((detail) => detail.id !== item.id))
+                              setEditingMissing(null)
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </div>
                       </>
                     ) : (
                       <>
                         <span className="unknown-text">{item.text}</span>
-                        <button className="action-button secondary-action" type="button" onClick={() => setEditingMissing(item.id)}>Edit</button>
-                        <button
-                          className="action-button remember-action"
-                          type="button"
-                          onClick={() => {
-                            setRememberDrafts((drafts) => ({ ...drafts, [item.id]: '' }))
-                            setRemembering(item.id)
-                            setEditingMissing(null)
-                          }}
-                        >
-                          I remember this
-                        </button>
-                        <button
-                          className="action-button secondary-action"
-                          type="button"
-                          onClick={() => setMissing((items) => items.filter((detail) => detail.id !== item.id))}
-                          aria-label="Remove uncertain detail"
-                        >
-                          Remove
-                        </button>
+                        <div className="unknown-actions">
+                          <button className="action-button secondary-action" type="button" onClick={() => setEditingMissing(item.id)}>Edit</button>
+                          <button
+                            className="action-button remember-action"
+                            type="button"
+                            onClick={() => {
+                              setRememberDrafts((drafts) => ({ ...drafts, [item.id]: '' }))
+                              setRemembering(item.id)
+                              setEditingMissing(null)
+                            }}
+                          >
+                            I remember this
+                          </button>
+                          <button
+                            className="action-button secondary-action quiet-remove-action"
+                            type="button"
+                            onClick={() => setMissing((items) => items.filter((detail) => detail.id !== item.id))}
+                            aria-label="Remove uncertain detail"
+                          >
+                            Remove
+                          </button>
+                        </div>
                       </>
                     )}
                   </div>
                 ))}
               </div>
+              {missing.length > 4 && (
+                <button
+                  className="action-button secondary-action missing-expand-button"
+                  type="button"
+                  aria-expanded={showAllMissing}
+                  aria-controls="not-sure-items"
+                  onClick={() => setShowAllMissing((showing) => !showing)}
+                >
+                  {showAllMissing ? 'Show fewer' : `Show ${missing.length - 4} more`}
+                </button>
+              )}
             </section>
 
             <div className="review-action-bar">

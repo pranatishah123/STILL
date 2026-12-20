@@ -136,6 +136,11 @@ export async function generatePlan(
     text: d.text,
     source: 'from_memory',
   }))
+  const knownContains = (...keywords: string[]) =>
+    known.some(({ text }) => keywords.some((keyword) => text.toLowerCase().includes(keyword)))
+  const commonStepReason = 'A common step in this kind of tradition. Keep it only if it feels right.'
+  const rememberedSoaking = knownContains('soak')
+  const rememberedZest = knownContains('zest', 'orange')
 
   const missing = (memory.missing_details ?? []).map((d) => d.text)
   for (const label of DEFAULT_UNKNOWNS) {
@@ -162,20 +167,24 @@ export async function generatePlan(
       id: 'st1',
       when: 'The day before',
       text: 'Soak the fruits beforehand',
-      source: 'from_memory',
+      source: rememberedSoaking ? 'from_memory' : 'ai_suggestion',
+      ...(rememberedSoaking ? {} : { reason: commonStepReason }),
     },
     {
       id: 'st2',
       when: 'The day before',
       text: 'Leave the fruits to soak overnight',
       source: 'ai_suggestion',
-      reason: 'You remember she soaked them beforehand. Overnight is a common length, but how long she soaked them is still unknown.',
+      reason: rememberedSoaking
+        ? 'You mentioned soaking the fruit; overnight is only one possibility.'
+        : commonStepReason,
     },
     {
       id: 'st3',
       when: 'On the day',
       text: 'Add the orange zest',
-      source: 'from_memory',
+      source: rememberedZest ? 'from_memory' : 'ai_suggestion',
+      ...(rememberedZest ? {} : { reason: commonStepReason }),
     },
     {
       id: 'st4',

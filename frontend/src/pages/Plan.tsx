@@ -373,7 +373,7 @@ export function Plan() {
     }
   }, [plan])
 
-  const total = stats.yours + stats.unknown
+  const total = stats.yours + stats.unknown + stats.suggested
   const pct = total ? Math.round((stats.yours / total) * 100) : 0
 
   useEffect(() => {
@@ -512,7 +512,7 @@ export function Plan() {
             <div className="absolute inset-0 bg-[#C9A66B]/30 mix-blend-soft-light" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#3B2F2A]/75 via-transparent to-transparent" />
             <figcaption className="absolute inset-x-0 bottom-0 p-5 text-[15px] leading-relaxed text-[#FBF6EE] sm:p-7">
-              Suggestions are drafted by AI. Nothing becomes yours until you say so.
+              Suggestions are samples in this build. Nothing becomes yours until you say so.
             </figcaption>
           </figure>
 
@@ -617,7 +617,7 @@ export function Plan() {
                   </h2>
                 </div>
                 <p className="w-fit rounded-full border border-[#C9A66B]/50 bg-[#4A3D36] px-5 py-3 text-[15px] text-[#F0E4D2]">
-                  Drafted by AI. You decide what stays.
+                  Sample suggestions. You decide what stays.
                 </p>
               </header>
 
@@ -672,7 +672,7 @@ export function Plan() {
                       />
                       {stats.unknown} unknown
                     </span>
-                    <span className="text-[15px] text-[#D9CBB8]">Left blank. A guess wouldn&rsquo;t be her recipe.</span>
+                    <span className="text-[15px] text-[#D9CBB8]">Left blank. A guess wouldn&rsquo;t be their recipe.</span>
                   </li>
                 </ul>
 
@@ -788,7 +788,7 @@ export function Plan() {
                         <label className="flex cursor-pointer items-start gap-4 rounded-xl px-3 py-3 text-[18px] hover:bg-[#FBF6EE]">
                           <input
                             type="checkbox"
-                            className="mt-1.5 h-5 w-5 accent-[#9B3D4A]"
+                            className="mt-1.5 h-5 w-5 shrink-0 accent-[#9B3D4A]"
                             checked={!!checked[t.id]}
                             disabled={approved}
                             onChange={(e) => setChecked((c) => ({ ...c, [t.id]: e.target.checked }))}
