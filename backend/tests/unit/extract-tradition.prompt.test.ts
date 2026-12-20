@@ -27,11 +27,18 @@ describe("Tradition extraction prompt", () => {
     const prompt = extractTraditionPrompt("Family memory.");
 
     expect(prompt).toContain(
-      "Never invent names, relationships, dates"
+      '"details" contains ONLY facts the user actually said. Never invent or infer details.'
     );
-    expect(prompt).toContain(
-      "Only extract facts explicitly supplied by the user."
-    );
+    expect(prompt).toContain('"source"; use the existing source value "User\'s memory".');
+  });
+
+  it("uses short uncertainties only for information the user did not mention", () => {
+    const prompt = extractTraditionPrompt("Family memory.");
+
+    expect(prompt).toContain('"uncertainties" lists recipe or tradition information the user did NOT mention.');
+    expect(prompt).toContain("only if the user did not say it.");
+    expect(prompt).toContain("Each uncertainty must be a short plain phrase");
+    expect(prompt).toContain('"tradition" must be a short name, such as "Christmas cake", not a full sentence.');
   });
 
   it("instructs the model to require user review", () => {
