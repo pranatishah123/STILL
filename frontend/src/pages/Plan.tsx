@@ -847,6 +847,9 @@ export function Plan() {
                       <Link to="/" className="mt-2 inline-block underline underline-offset-4">
                         Back to STILL
                       </Link>
+                      <Link to="/memories" className="ml-5 mt-2 inline-block underline underline-offset-4">
+                        My memories
+                      </Link>
                     </div>
                   )}
                 </div>
