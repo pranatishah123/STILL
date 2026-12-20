@@ -1,0 +1,10 @@
+import {Router} from "express";
+import {requireAuth} from "../middleware/auth.middleware";
+import {reconstructController,listTraditionsController,createTraditionController,updateTraditionController,deleteTraditionController} from "../controllers/tradition.controller";
+const router=Router(); router.use(requireAuth);
+router.post("/reconstruct",reconstructController);
+router.get("/",listTraditionsController);
+router.post("/",createTraditionController);
+router.patch("/:id",updateTraditionController);
+router.delete("/:id",deleteTraditionController);
+export default router;
