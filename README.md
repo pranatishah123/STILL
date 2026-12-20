@@ -16,8 +16,9 @@
 ![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
 
 **🏆 Built for:** AWS Winter Hacks  
-**🎥 Demo video:** _[Add your demo video link]_  
+**🎥 Demo video:** [Watch the STILL demo on YouTube](https://youtu.be/-hvceum-n2U)
 
+<a href="https://youtu.be/-hvceum-n2U"><img src="https://img.youtube.com/vi/-hvceum-n2U/hqdefault.jpg" alt="Watch the STILL demo on YouTube" width="720"/></a>
 
 </div>
 
@@ -39,11 +40,15 @@ Given a memory such as *"My mother made a special Christmas cake every year. She
 6. **Work with media storage** through user-scoped, pre-signed Amazon S3 upload URLs and stored media metadata.
 
 <p align="center">
-  <img src="docs/images/home.png" alt="STILL home page" width="900"/>
+<!-- 👉 Drag your HOME PAGE screenshot onto this line, then delete this comment -->
 </p>
 
 <p align="center">
-  <img src="docs/images/preserve.png" alt="STILL preserve and review experience" width="900"/>
+<!-- 👉 Drag your REVIEW screenshot (From your memory / Not sure yet) onto this line, then delete this comment -->
+</p>
+
+<p align="center">
+<!-- 👉 Drag your MEMORIES PAGE screenshot onto this line, then delete this comment -->
 </p>
 
 ---
