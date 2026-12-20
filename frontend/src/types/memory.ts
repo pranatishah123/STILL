@@ -16,4 +16,6 @@ export interface ExtractedMemory {
 export interface SavedMemory extends ExtractedMemory {
   id: string
   createdAt: string
+  choice?: 'preserve' | 'continue' | 'adapt'
+  adaptNotes?: string
 }
