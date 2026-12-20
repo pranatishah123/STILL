@@ -13,3 +13,8 @@ venv/
 .DS_Store
 Thumbs.db
 *.log
+
+# AWS deployment files
+dist-lambda/
+lambda.zip
+aws-*.json
